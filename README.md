@@ -3,7 +3,7 @@
 
 USAGE
 ```
-UrlSigningCli.php -r <CDN domain> -p <file path> -k <URL Signing Key> [-s <scheme>] [-e <expiration time> ] [-i <IP>] [-t <output type>]
+php UrlSigningCli.php -r <CDN domain> -p <file path> -k <URL Signing Key> [-s <scheme>] [-e <expiration time> ] [-i <IP>] [-t <output type>]
 ```
 
 PARAMETERS
