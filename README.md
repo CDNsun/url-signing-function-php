@@ -4,7 +4,7 @@ A PHP library for signing CDNsun URLs and paths.
 
 ## Requirements
 
-PHP 5.6 or later with the Filter and Reflection extensions.
+PHP 5.6 or later.
 
 ## Installation
 
