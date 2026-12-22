@@ -1,76 +1,56 @@
-# Token generator for URL Signing (PHP)
+# CDNsun URL Signing for PHP
 
+A PHP library for signing CDNsun URLs and paths.
 
-USAGE
-```
-php UrlSigningCli.php -r <CDN domain> -p <file path> -k <URL Signing Key> [-s <scheme>] [-e <expiration time> ] [-i <IP>] [-t <output type>]
-```
+## Requirements
 
-PARAMETERS
+PHP 5.6 or later with the Filter and Reflection extensions.
 
-* CDN domain
-  * CDN service domain
-  * example: 'cdn.mycompany.com'
-* file path
-  * e.g. '/images/photo.jpg'
-* URL Signing Key
-  * URL Signing Key from the https://cdnsun.com/cdn/settings page
-  * example: 'jfXNDdkOp2'
-* scheme (optional) 
-  * http or https
-  * default: https  
-* expiration time (optional)
-  * expiration time of token, UNIX timestamp format.
-  * example: 2524647600
-* IP (optional)
-  * Allow access only to the specified IP address
-  * example: '1.2.3.4'
-* output type (optional)
-  * URL, PATH, HLS_URL, HLS_PATH
-  * default: URL
+## Installation
 
-MORE DETAILS
-* https://cdnsun.com/knowledgebase/cdn-static/setting-a-url-signing-protect-your-cdn-content
+Copy `url-signer.php` into your application directory.
 
+## Configuration
 
+Pass your CDN domain without a scheme or path and your URL Signing Key to `CDNsun\UrlSigner`. The examples read the key from `CDNSUN_URL_SIGNING_KEY`. The scheme defaults to `https`. Pass `http` as the third argument to use HTTP.
 
-TO GENERATE TOKEN WITH EXPIRATION TIME
-```
-php UrlSigningCli.php -r 'cdn.mycompany.com' -p '/images/photo.jpg' -k 'jfXNDdkOp2' -e 2524647600
-```
-Output:
-```
-https://cdn.mycompany.com/images/photo.jpg?secure=2pyoHHAAMh6nuyUG_udsrQ&expires=2524647600
+## Usage
+
+Call `signUrl` or `signHlsUrl` for a full URL, or `signPath` or `signHlsPath` for a path. Pass a file path and an optional array with `expires` (a positive UNIX timestamp in seconds), `ip` (an IPv4 address) or `encode_path` (set to `true` for a raw UTF-8 path instead of an already encoded path).
+
+### Sign a URL
+
+```php
+<?php
+
+require_once __DIR__ . '/url-signer.php';
+
+$signer = new CDNsun\UrlSigner('cdn.mycompany.com', getenv('CDNSUN_URL_SIGNING_KEY'));
+echo $signer->signUrl('/images/photo.jpg') . PHP_EOL;
 ```
 
-TO GENERATE TOKEN WITH EXPIRATION TIME AND IP
-```
-php UrlSigningCli.php -r 'cdn.mycompany.com' -p '/images/photo.jpg' -k 'jfXNDdkOp2' -e 2524647600 -i '1.2.3.4'
-```
-Output:
-```
-https://cdn.mycompany.com/images/photo.jpg?secure=SV784v0XUxSqcR9iHgC83w&expires=2524647600&ip=1.2.3.4
+### Sign a URL with expiration
+
+```php
+echo $signer->signUrl('/images/photo.jpg', ['expires' => time() + 3600]) . PHP_EOL;
 ```
 
-TO GENERATE TOKEN
-```
-php UrlSigningCli.php -r 'cdn.mycompany.com' -p '/images/photo.jpg' -k 'jfXNDdkOp2'
-```
-Output:
-```
-https://cdn.mycompany.com/images/photo.jpg?secure=2s8dEHLINBQiTO_wVWFkxQ
+### Sign an HLS URL
+
+```php
+echo $signer->signHlsUrl('/streams/live/playlist.m3u8') . PHP_EOL;
 ```
 
-TO GENERATE TOKEN WITH EXPIRATION TIME FOR HLS
-```
-php UrlSigningCli.php -r 'cdn.mycompany.com' -p '/live/mystream.m3u8' -k 'jfXNDdkOp2' -e 2524647600 -t 'HLS_URL'
-```
-Output:
-```
-https://cdn.mycompany.com/secure=CXITd76v_DDnSmAvgOXzAg&expires=2524647600/live/mystream.m3u8
+### Sign an HLS URL with expiration
+
+```php
+echo $signer->signHlsUrl('/streams/live/playlist.m3u8', ['expires' => time() + 3600]) . PHP_EOL;
 ```
 
-CONTACT
+## Error handling
 
-* W: https://cdnsun.com
-* E: info@cdnsun.com  
+The signer throws `InvalidArgumentException` if the configuration, path or options are invalid.
+
+## Documentation
+
+[CDNsun URL Signing](https://cdnsun.com/knowledgebase/cdn-static/setting-a-url-signing-protect-your-cdn-content)
